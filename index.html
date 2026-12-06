@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<script>/* R261 : suivi de tous les AudioContext de la page (le jeu en crée plusieurs) pour pouvoir les suspendre pendant Quantone */
+(function(){try{var C=window.AudioContext||window.webkitAudioContext;if(!C||window.__ACS)return;var L=window.__ACS=[];
+ var T=function(o){var c=o===undefined?new C():new C(o);L.push(c);return c;};T.prototype=C.prototype;window.AudioContext=T;try{var AN=window.AudioNode.prototype,oc=AN.connect,od=AN.disconnect;var dst=function(d){return d&&d.context&&d===d.context.destination;};var kl=function(x){var k=x.__kill;if(!k){k=x.__kill=x.createGain();oc.call(k,x.destination);}return k;};AN.connect=function(d){if(dst(d)&&this!==d.context.__kill){var a=[].slice.call(arguments);a[0]=kl(d.context);oc.apply(this,a);return d;}return oc.apply(this,arguments);};AN.disconnect=function(d){if(dst(d)&&d.context.__kill){var a=[].slice.call(arguments);a[0]=d.context.__kill;return od.apply(this,a);}return od.apply(this,arguments);};window.__QMUTE=function(on){L.forEach(function(c){try{if(c.__kill){c.__kill.gain.cancelScheduledValues(0);c.__kill.gain.value=on?0:1;}}catch(e){}});};}catch(e){}if(window.webkitAudioContext)window.webkitAudioContext=T;}catch(e){}})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>QUANTIX — Dessine. Expérimente. Maîtrise.</title>
+<meta name="description" content="Un jeu de puzzle physique. Trace des murs, guide la particule, découvre les lois du laboratoire quantique.">
+<meta name="theme-color" content="#05070D">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/ui/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/img/ui/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/img/ui/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="QUANTIX"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:title" content="QUANTIX"><meta property="og:description" content="Dessine. Expérimente. Maîtrise."><meta property="og:type" content="website"><meta property="og:image" content="https://podarcis-cloud.github.io/Quantix/assets/img/ui/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://podarcis-cloud.github.io/Quantix/assets/img/ui/og-image.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/quantix.css?v=R583">
+</head>
+<body>
+<div id="app" data-screen="home">
+
+<section class="screen" id="home">
+  <div class="hsim"><canvas id="hcv"></canvas></div>
+  <div class="hwrap">
+    <div class="hbrand">
+    <svg class="qlogo" width="62" height="62" viewBox="0 0 62 62" fill="none" aria-hidden="true">
+      <defs><linearGradient id="qg" x1="0" y1="0" x2="1" y2="1">
+        <stop stop-color="#7EE6FF"/><stop offset=".5" stop-color="#A678FF"/><stop offset="1" stop-color="#FF6FA8"/>
+      </linearGradient></defs>
+      <circle cx="31" cy="29" r="19" stroke="url(#qg)" stroke-width="3.4"/>
+      <circle cx="31" cy="29" r="6" fill="#EAF9FF"/>
+      <path d="M38 38 L50 52" stroke="#7EE6FF" stroke-width="3.4" stroke-linecap="round"/>
+    </svg>
+    <h1 class="qword">QUANTIX</h1>
+    <p class="qsig" data-t="signature">Dessine. Expérimente. Maîtrise.</p>
+    <p class="qsub" data-t="sub">Un voyage au cœur de la physique quantique.</p>
+    </div>
+
+    <div class="hmenu">
+      <i class="hline" aria-hidden="true"></i>
+      <button class="hcta" id="hCont"><b id="hContName">Jouer</b><small id="hContSub"></small></button>
+      <div class="hrows">
+      <button class="hrow" id="hLev"><span class="dot" id="hLevI"></span><span data-t="constellation">Constellation</span><i class="chev" aria-hidden="true"></i></button>
+      <!-- R115 : Zen Lab, Atelier de particule et Quantum Drop retirés du menu (à redéfinir) ; boutons gardés cachés pour le code -->
+      <button class="hrow" id="hSnd"><span class="dot" id="hSndI"></span><span data-t="studio">Quantone</span><i class="chev" aria-hidden="true"></i></button>
+      <button class="pill ghost" id="hZen" hidden style="display:none"><span class="dot" id="hZenI"></span><span data-t="zen">Zen Lab</span></button>
+      <button class="pill ghost" id="hEdit" hidden style="display:none"><span class="dot" id="hEditI"></span><span data-t="pedit">Atelier de particule</span></button>
+      <button class="pill ghost" id="hDrop" hidden style="display:none"><span class="dot" id="hDropI"></span><span data-t="drop">Quantum Drop</span></button>
+      <button class="hrow" id="hSet"><span class="dot" id="hSetI"></span><span data-t="settings">Paramètres</span><i class="chev" aria-hidden="true"></i></button>
+      </div>
+    </div>
+
+    <div class="hstat">
+      <div><b id="hDone">0 / 132</b><span data-t="experiments">expériences</span></div>
+      <div><b id="hMast">0</b><span data-t="masteries">maîtrises</span></div>
+      <div><b id="hChap">Atelier</b><span data-t="world">monde</span></div>
+    </div>
+    <p id="buildTag">build R583 · moteur audio stabilisé</p>
+    <p id="auHome"></p>
+  </div>
+</section>
+
+<section class="screen" id="game">
+  <header>
+    <button class="round" id="gBack" aria-label="Retour"></button>
+    <div class="exp"><b id="expName">La rampe</b><small id="expSub">Atelier · 1 / 12</small></div>
+    <button class="round" id="gPause" aria-label="Pause"></button>
+  </header>
+  <div class="gstars" id="gStars"><i></i><i></i><i></i></div>
+  <div class="energy"><span data-t="energy">énergie</span><div class="track"><div class="bar" id="bar"></div></div></div>
+  <div class="tcoach" id="tcoach">
+    <div class="tch"><span class="tcl" data-t="ti_mission">MISSION</span><span class="tcp" id="tcPips"><i></i><i></i><i></i><i></i></span><button class="tlink" id="tcoachSkip" data-t="tutoSkip">Passer</button><button class="pill solid tsm" id="tcoachOk" data-t="tutoNext">Suivant</button></div>
+    <h4 id="tcoachH"></h4><p id="tcoachT"></p>
+  </div>
+  <div id="stage"><canvas id="cv"></canvas>
+      <div id="auWarn" style="display:none;position:absolute;left:12px;right:12px;bottom:12px;
+        background:rgba(255,82,82,.14);border:1px solid rgba(255,82,82,.5);border-radius:14px;
+        padding:9px 12px;font-size:11px;line-height:1.45;color:#FFD2D2">
+        Le navigateur bloque l’audio dans cet aperçu. Ouvre le fichier directement pour entendre le son.
+      </div></div>
+  <footer>
+    <div class="dock" id="dock" role="toolbar" aria-label="Outils de tracé"><i class="dkind"></i>
+      <button class="dk on" data-m="draw" aria-pressed="true"><span class="dki"></span><b data-t="ed_draw">Trait</b></button>
+      <button class="dk" data-m="line" aria-pressed="false"><span class="dki"></span><b data-t="ed_line">Droite</b></button>
+      <button class="dk" data-m="erase" aria-pressed="false"><span class="dki"></span><b data-t="ed_erase">Gomme</b></button>
+      <button class="dk" data-m="move" aria-pressed="false"><span class="dki"></span><b data-t="ed_move">Déplacer</b></button>
+      <button class="dk tg" data-m="magnet" aria-pressed="true"><span class="dki"></span><b data-t="ed_magnet">Aimant</b></button>
+    </div>
+    <div class="palRow" id="palRow"></div>
+    <div class="scrubRow" id="zenRow" style="gap:14px">
+      <label for="zG" data-t="gravity">gravité</label>
+      <input type="range" id="zG" min="0" max="2" step="0.05" value="1" aria-label="Gravité">
+      <output id="zGv">1.00×</output>
+      <label for="zT" data-t="time">temps</label>
+      <input type="range" id="zT" min="0.2" max="1.6" step="0.05" value="1" aria-label="Vitesse du temps">
+      <output id="zTv">1.00×</output>
+      <button class="round" id="zShape" aria-label="Ma forme" style="width:36px;height:36px;min-width:36px"><span style="font-size:15px;line-height:1">◈</span></button>
+    </div>
+    <div class="scrubRow" id="scrubRow">
+      <label for="scrub" data-t="rewind">reprise</label>
+      <input type="range" id="scrub" min="0" max="0" value="0" step="1" aria-label="Revenir dans le temps">
+      <output id="scrubLab">0.0 s</output>
+    </div>
+    <div class="tools">
+      <button class="round" id="bUndo" aria-label="Annuler"></button>
+      <button class="round" id="bClear" aria-label="Effacer"></button>
+      <button class="pill solid go" id="bPlay" aria-label="Lâcher"></button>
+      <button class="round" id="bSlow" aria-label="Ralenti" aria-pressed="false"></button>
+    </div>
+    <p class="tip" id="tip"></p>
+  </footer>
+</section>
+
+<div class="veil" id="vResult"><div class="panel">
+  <span class="rstar"></span>
+  <h2 id="rTitle">Expérience réussie</h2>
+  <p class="sub" id="rSub"></p>
+  <div class="pips" id="vpips"><i class="pip"></i><i class="pip"></i><i class="pip"></i></div>
+  <div class="crit" id="c1"><div class="c-ico"></div><div><b data-t="objective">OBJECTIF</b><span>Atteindre la zone</span></div></div>
+  <div class="crit" id="c2"><div class="c-ico"></div><div><b data-t="core">NOYAU</b><span>Récupérer le noyau</span></div></div>
+  <div class="crit" id="c3"><div class="c-ico"></div><div><b data-t="mastery">MAÎTRISE</b><span>Résolue d’un seul jet</span></div></div>
+  <p class="stats" id="rStats"></p>
+  <div class="stack">
+    <button class="pill solid" id="rNext" data-t="continue">Continuer</button>
+    <button class="pill ghost" id="rRetry" style="display:none"><canvas id="coreIco" class="coreIco" width="96" height="96" aria-hidden="true"></canvas><span data-t="retryBtn">Rejouer pour le noyau</span></button>
+    <button class="pill ghost" id="rScrub" data-t="rewindBtn">Revenir dans le temps</button>
+    <button class="pill ghost" id="rReplay" data-t="replayBtn">Revoir ma partie</button>
+    <button class="pill ghost" id="rSolution" data-t="solutionBtn">Voir la solution optimale</button>
+    <button class="pill ghost" id="rContinue" data-t="continueRun">Continuer</button>
+  </div>
+</div></div>
+
+<!-- R201 : générique holographique de fin (après la naissance) -->
+<canvas id="finCv" aria-hidden="true"></canvas>
+<div class="veil" id="vFin"><div class="fin" role="dialog" aria-labelledby="finH">
+  <i class="fd femit" aria-hidden="true"></i><i class="fd fbeam" aria-hidden="true"></i><i class="fd frail l" aria-hidden="true"></i><i class="fd frail r" aria-hidden="true"></i><i class="fd fscan" aria-hidden="true"></i>
+  <p class="fk" data-t="fin_k">INTRICATION · UN SEUL ÉTAT</p>
+  <h2 class="fh" id="finH" data-t="fin_h">Réunies.</h2>
+  <p class="fp" data-t="fin_p">Chaque point est une de tes expériences.</p>
+  <div class="fbt"><a class="pill solid" id="finKofi" href="#" target="_blank" rel="noopener" data-t="fin_kofi">Soutenir sur Ko-fi</a><button class="pill ghost" id="finRes" data-t="fin_res">Bilan</button></div>
+</div></div>
+
+<div class="veil" id="vLevels"><div class="panel">
+  <div class="mapbar"><button id="mapBack" data-t="worlds">‹ Constellation</button></div>
+  <p id="mapTitleTop">Constellation</p>
+  <h2 id="mapTitle"></h2>
+  <p class="sub" id="mapSub"></p>
+  <div id="mapBody"></div>
+  <div class="prow" style="margin-top:16px"><button class="pill ghost" id="lvClose" data-t="close">Fermer</button></div>
+</div></div>
+
+<div class="veil" id="vPause"><div class="panel">
+  <h2 data-t="pause">Pause</h2>
+  <p class="sub" id="pSub"></p>
+  <div class="stack">
+    <button class="pill solid" id="pResume" data-t="continue">Reprendre</button>
+    <button class="pill ghost" id="pRestart" data-t="retryLevel">État initial</button>
+    <button class="pill ghost" id="pHelp" data-t="tutoHelp">Aide du niveau</button>
+    <button class="pill ghost" id="pLevels" data-t="levels">Constellation</button>
+    <button class="pill ghost" id="pSet" data-t="settings">Paramètres</button>
+    <button class="pill ghost" id="pHome" data-t="home">Accueil</button>
+  </div>
+</div></div>
+
+<div class="veil" id="vWorld" style="padding:0;background:#05070D">
+  <div id="wMap" class="wmap"></div>
+  <div class="wtop">
+    <button class="round" id="wBack" aria-label="Retour"></button>
+    <div class="wtitle"><span class="wnum" id="wNum">MONDE 01</span><b id="wName">Atelier</b><em id="wEl"></em></div>
+    <span style="width:44px"></span>
+  </div>
+  <div class="wbot"><span id="wStat"></span><span id="wHint"></span></div>
+</div>
+
+<div class="veil" id="vEdit"><div class="panel">
+  <h2 data-t="pedit">Atelier de particule</h2>
+  <p class="sub" data-t="peditSub">Dessine l’apparence de ta particule, ou sa forme.</p>
+  <div class="edtabs">
+    <button class="edtab on" id="edTabSkin" data-t="edSkin">Motif</button>
+    <button class="edtab" id="edTabShape" data-t="edShape">Forme</button>
+  </div>
+  <canvas id="edCv" width="560" height="560"></canvas>
+  <div class="edpal" id="edPal"></div>
+  <p class="note" id="edNote" style="text-align:center;min-height:2.8em;margin:8px 0 12px"></p>
+  <div class="prow">
+    <button class="pill ghost" id="edClear" data-t="edClear">Effacer</button>
+    <button class="pill solid" id="edSave" data-t="edSave">Enregistrer</button>
+  </div>
+  <div class="prow" style="margin-top:10px"><button class="pill ghost" id="edClose" data-t="close">Fermer</button></div>
+</div></div>
+
+<div class="veil" id="vLab"><div class="panel">
+  <h2 data-t="labTitle">Atelier sonore</h2>
+  <p class="sub" id="labWorld"></p>
+  <div id="labP"></div>
+  <p class="note" id="labNote" style="margin:12px 0 0"></p>
+  <div class="prow" style="margin-top:14px"><button class="pill ghost" id="labMode">mode</button><button class="pill ghost" id="labCopy" data-t="labCopy">Copier</button></div>
+  <div class="prow" style="margin-top:10px"><button class="pill ghost" id="labClose" data-t="close">Fermer</button></div>
+</div></div>
+
+<div class="veil" id="vSet"><div class="panel">
+  <h2 data-t="settings">Paramètres</h2>
+  <p class="sub" data-t="settingsSub">Ta progression est conservée sur cet appareil.</p>
+  <div class="opt vol"><div><p data-t="music">Musique ambiante</p><small data-t="musicD">Nappes adaptatives par monde</small></div>
+    <div class="vwrap"><input type="range" id="vMus" min="0" max="100" step="5" value="50" aria-label="Volume de la musique"><output id="vMusV">50 %</output></div></div>
+  <div class="opt vol"><div><p data-t="sfx">Effets sonores</p><small data-t="sfxD">Impacts, portails, intrication</small></div>
+    <div class="vwrap"><input type="range" id="vSfx" min="0" max="100" step="5" value="100" aria-label="Volume des effets"><output id="vSfxV">100 %</output></div></div>
+  <div class="opt"><div><p data-t="haptics">Haptique</p><small data-t="hapticsD">Retour vibrant aux impacts</small></div><button class="sw" id="oHap" aria-label="Vibrations"></button></div>
+  <div class="opt"><div><p data-t="reduced">Animations réduites</p><small data-t="reducedD">Supprime particules et lueurs</small></div><button class="sw" id="oRm" aria-label="Animations réduites"></button></div>
+  <div class="opt"><div><p data-t="loupe">Loupe de tracé</p><small data-t="loupeD">Agrandit la zone sous le doigt</small></div><button class="sw" id="oLoupe" aria-label="Loupe"></button></div>
+  <div class="opt" id="dataRow"><div><p data-t="dataRowT">Ce que collecte Quantix</p><small data-t="dataRowD">Voir, comprendre, effacer</small></div><button id="dataBtn" data-t="dataView" style="border:1px solid var(--matter);color:var(--matter);border-radius:999px;padding:10px 16px;font-size:12px">Voir</button></div>
+  <div class="opt" id="shareRow" style="display:none"><div><p data-t="shareT">Aider le développement</p><small data-t="shareD">Envoie tes parties anonymement à la fin des niveaux</small></div><button class="sw" id="oShare" aria-label="Envoi des parties"></button></div>
+  <div class="opt"><div><p data-t="runsT">Mes parties</p><small data-t="runsD">Essais gardés sur cet appareil, jamais envoyés</small><small id="runsCount" style="display:block"></small></div>
+    <button id="runsExp" data-t="runsExp" style="border:1px solid var(--matter);color:var(--matter);border-radius:999px;padding:10px 16px;font-size:12px">Exporter</button></div>
+  <div class="opt"><div><p data-t="runsClrT">Effacer mes parties</p><small data-t="runsClrD">Supprime les essais gardés ici</small></div>
+    <button id="runsClr" data-t="runsClr" style="border:1px solid var(--border);border-radius:999px;padding:10px 16px;font-size:12px">Effacer</button></div>
+  <div class="opt" style="border-bottom:none"><div><p data-t="audio">État audio</p><small id="auState">—</small></div>
+    <button id="auTest" style="border:1px solid var(--border);border-radius:999px;padding:10px 16px;font-size:12px" data-t="test">Tester</button></div>
+  <div id="auDetail" style="font-size:11.5px;line-height:1.6;margin-top:12px"></div>
+  <div class="opt"><div><p data-t="tutoCodex">Explications</p><small data-t="tutoCodexD">Revoir ce que tu as découvert</small></div>
+    <button id="sCodex" data-t="tutoOpen" style="border:1px solid var(--matter);color:var(--matter);border-radius:999px;padding:10px 16px;font-size:12px">Ouvrir</button></div>
+  <div class="opt"><div><p data-t="tutoReplay">Introduction</p><small data-t="tutoReplayD">Rejouer la première expérience guidée</small></div>
+    <button id="sIntro" data-t="tutoReplayGo" style="border:1px solid var(--matter);color:var(--matter);border-radius:999px;padding:10px 16px;font-size:12px">Rejouer</button></div>
+  <div class="opt"><div><p data-t="studio">Quantone</p><small data-t="studioD">L’instrument de Quantix : dessine, il compose</small></div>
+    <button id="sStudio" data-t="tutoOpen" style="border:1px solid var(--reward);color:var(--reward);border-radius:999px;padding:10px 16px;font-size:12px">Ouvrir</button></div>
+  <div class="opt"><div><p data-t="language">Langue</p><small data-t="languageD">Interface et libellés des expériences</small></div>
+    <button id="lang" style="border:1px solid var(--matter);color:var(--matter);border-radius:999px;padding:10px 16px;font-size:12px">Français</button></div>
+  <div class="opt" style="border-bottom:none"><div><p data-t="progress">Progression</p><small id="saveState">—</small></div>
+    <button id="wipe" data-armed="0" style="border:1px solid var(--danger);color:var(--danger);border-radius:999px;padding:10px 16px;font-size:12px">Effacer</button></div>
+  <div class="prow" style="margin-top:16px"><button class="pill ghost" id="setClose" data-t="close">Fermer</button></div>
+</div></div>
+
+<div class="tshield" id="tshield"></div>
+<div class="tcard bot" id="tcard">
+  <i class="tvl" aria-hidden="true"></i>
+  <i class="hd hemit" aria-hidden="true"></i><i class="hd hbeam" aria-hidden="true"></i><i class="hd hrail l" aria-hidden="true"></i><i class="hd hrail r" aria-hidden="true"></i><i class="hd hscan" aria-hidden="true"></i><span class="hd hhud" id="thud" aria-hidden="true"></span><i class="hd hfil" aria-hidden="true"></i><span class="hd hmotes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+  <div class="tfig"><canvas id="tdemo"></canvas><i class="tcn a"></i><i class="tcn b"></i><i class="tcn c"></i><i class="tcn d"></i></div>
+  <div class="tmeta"><span class="tk" id="tk"></span><span class="tdots" id="tdots"></span></div>
+  <h3 id="tt"></h3><p class="tb" id="tb"></p>
+  <div class="hfoot"><span class="hwave" aria-hidden="true"><svg viewBox="0 0 22 8"><path d="M0 4 Q2.75 0 5.5 4 T11 4 T16.5 4 T22 4"/></svg><b></b><b></b><b></b></span><button class="pill solid" id="tok" data-t="tutoOk">Compris</button></div>
+  <button class="tlink tskip" id="tskip" data-t="tutoSkip">Passer</button>
+</div>
+<div class="veil" id="vCodex"><div class="panel">
+  <h2 data-t="tutoCodex">Explications</h2>
+  <p class="sub" data-t="tutoCodexSub">Tout ce que tu as découvert. Touche une entrée pour la revoir.</p>
+  <div id="cxList"></div>
+  <div class="prow" style="margin-top:16px"><button class="pill ghost" id="cxClose" data-t="close">Fermer</button></div>
+</div></div>
+
+</div>
+<!-- ordre imposé : les données avant le moteur -->
+<!-- R115 : Quantone intégré au jeu (plein écran, même onglet) -->
+<div id="qtOv" hidden style="position:fixed;inset:0;z-index:9000;background:#05070D;display:none;flex-direction:column;padding-top:env(safe-area-inset-top,0px);box-sizing:border-box">
+  <div style="display:none;align-items:center;justify-content:flex-start;gap:14px;padding:calc(env(safe-area-inset-top,0px) + 6px) 14px 6px;border-bottom:1px solid rgba(140,190,230,.14)">
+    <button id="qtX" data-t="close" style="border:1px solid rgba(140,190,230,.22);color:#9FB6C6;background:none;border-radius:999px;padding:5px 11px;font-size:11px">Fermer</button>
+    <span data-t="studio" style="font:600 15px 'Space Grotesk',system-ui,sans-serif;color:#EAF6FF;letter-spacing:.02em">Quantone</span>
+  </div>
+  <iframe id="qtF" title="Quantone" allow="autoplay; microphone" style="flex:1;width:100%;border:0;background:#05070D"></iframe>
+</div>
+<script src="assets/js/garde.js?v=R583"></script><!-- R537 : garde-fou d'erreurs (en premier) -->
+<script src="assets/js/qxreglages.js?v=R583"></script>
+<script src="assets/js/worldart.js?v=R583"></script>
+<script src="assets/js/i18n.js?v=R583"></script>
+<script src="assets/js/levels.js?v=R583"></script>
+<script src="assets/js/fluides.js?v=R583"></script>
+<script src="assets/js/qxetage6.js?v=R583"></script><!-- ETAGE 6 (R485) -->
+<script src="assets/js/qxetage7a.js?v=R583"></script><script src="assets/js/qxnouv.js?v=R583"></script><!-- R541-R543 : nouvelles versions choisies (mondes 1, 2, 3, 5) --><!-- ETAGE 7A CULBUTE (R523) -->
+<script src="assets/js/qxetage7b.js?v=R583"></script><!-- ETAGE 7 CHOEUR (R523) -->
+<script src="assets/js/qxetage7c.js?v=R583"></script><!-- ETAGE 7C RUBAN (R523) -->
+<script src="assets/js/qxetage7d.js?v=R583"></script><!-- ETAGE 7D VORTICELLE (R523) -->
+<script src="assets/js/qxetage8a.js?v=R583"></script><!-- ETAGE 8A CYDIPPE (R523) -->
+<script src="assets/js/qxetage8b.js?v=R583"></script><!-- ETAGE 8B FRONDE (R523) -->
+<script src="assets/js/qxetage9a.js?v=R583"></script><!-- ETAGE 9A ARCYRE (R548) -->
+<script src="assets/js/visuals.js?v=R583"></script>
+<script src="assets/js/tuto-scenes.js?v=R583"></script>
+<script src="assets/js/tuto.js?v=R583"></script>
+<script src="assets/js/editor.js?v=R583"></script>
+<script src="assets/js/hero.js?v=R583"></script>
+<script src="assets/js/fin-sound.js?v=R583"></script>
+<script src="assets/js/haptics.js?v=R583"></script>
+<script src="assets/js/transitions.js?v=R583"></script>
+<script src="assets/js/qxfond.js?v=R583"></script>
+<script src="assets/js/qxpool.js?v=R583"></script>
+<script src="assets/js/qxlumiere.js?v=R583"></script>
+<script src="assets/js/qxmatiere.js?v=R583"></script>
+<script src="assets/js/qxfond2-data.js?v=R583"></script>
+<script src="assets/js/qxanciens.js?v=R583"></script>
+<script src="assets/js/qxfusion.js?v=R583"></script>
+<script src="assets/js/qxsoc.js?v=R583"></script><!-- R536 : société des figurants -->
+<script src="assets/js/qxfond2.js?v=R583"></script>
+<script src="assets/js/qxcarte-data.js?v=R583"></script>
+<script src="assets/js/qxcarte.js?v=R583"></script>
+<script src="assets/js/qxconst-data.js?v=R583"></script>
+<script src="assets/js/qxconst.js?v=R583"></script>
+<script src="assets/js/engine.js?v=R583"></script>
+<script src="assets/js/runlog.js?v=R583"></script>
+<script src="assets/js/events.js?v=R583"></script>
+<script src="assets/js/sound.js?v=R583"></script>
+</body>
+</html>
